@@ -14,8 +14,8 @@ from __future__ import annotations
 from rs_codec.config import FIELD_SIZE, PRIM_POLY
 
 # Tablice wypełniane przez build_tables() (wywołanie na poziomie modułu).
-EXP: list[int] = [] #tablica potęg
-LOG: list[int] = [] #tablica odwrotna
+EXP: list[int] = []
+LOG: list[int] = []
 
 _ORDER = FIELD_SIZE - 1
 
