@@ -1,8 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "rs-codec"
 version = "0.1.0"
 description = "Własna implementacja kodera i dekodera kodu Reeda-Solomona RS(255, 223) nad GF(2^8)"
 requires-python = ">=3.9"
+
+[project.scripts]
+rs-codec = "rs_codec.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
 
 [tool.pytest.ini_options]
 # Dzięki temu testy widzą pakiet rs_codec bez instalacji.

@@ -35,6 +35,9 @@ src/rs_codec/        pakiet z implementacją
   channel_sim.py     Etap 4: kanał BSC i błędy wiązkowe
   arq_protocol.py    Etap 4: Stop-and-Wait HARQ-I (nadajnik, odbiornik)
   metrics.py         Etap 5: BER, FER/PER, średnia liczba retransmisji
+  __main__.py        punkt wejścia CLI: python -m rs_codec {demo,send,simulate}
+  demo_encoder.py    demo kodera (funkcja demo())
+  demo_decoder.py    demo całego łańcucha koder -> kanał -> dekoder (funkcja demo())
 tests/               testy jednostkowe i end-to-end (pytest)
 simulations/         skrypty badań symulacyjnych i wykresów
 results/             wyniki symulacji (CSV, wykresy)
@@ -46,5 +49,25 @@ report/              sprawozdanie końcowe
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+pip install -e .          # instaluje pakiet rs_codec (wymagane dla `python -m rs_codec`)
 pytest
 ```
+
+## Użycie (CLI)
+
+Po `pip install -e .` polecenia działają z dowolnego katalogu, także jako skrót `rs-codec`:
+
+```bash
+python -m rs_codec demo                                 # pokaz: koder, kanał, dekoder
+python -m rs_codec demo --stage encoder                 # tylko koder
+python -m rs_codec send "Ala ma kota" --errors 5        # Stop-and-Wait, 5 błędnych bajtów/transmisję
+python -m rs_codec send "Ala ma kota" --errors 17 --max-retries 2   # ponad t -> NACK i retransmisje
+python -m rs_codec simulate --only bsc --frames 200     # badania symulacyjne
+rs-codec demo                                           # to samo co python -m rs_codec demo
+```
+
+Bez instalacji pakietu: `PYTHONPATH=src python -m rs_codec demo` (z katalogu głównego repozytorium).
+
+Przebieg jednej ramki (cała orkiestracja jest w `arq_protocol.run_stop_and_wait`):
+`Sender.next_frame` -> `build_frame` -> `encode` -> kanał (`channel_sim`) -> `Receiver.receive`
+-> `decode` (syndromy, Berlekamp-Massey, Chien, Forney) -> `parse_frame` -> ACK / NACK (retransmisja).
