@@ -5,7 +5,6 @@ Dwa niezależne modele degradacji sygnału:
   * błędy wiązkowe - ciągły fragment L bitów przekłamany w losowym miejscu ramki.
 
 Dodatkowo:
-  * opcjonalny dwustanowy model Gilberta-Elliotta,
   * deterministyczne wstrzykiwanie błędów symbolowych do testów kontrolnych,
   * liczniki błędów bitowych (odległość Hamminga) i symbolowych.
 
@@ -70,47 +69,6 @@ def burst_channel(data: bytes, burst_len_bits: int, rng: random.Random) -> bytes
         shift = 7 - position_in_byte
         mask = 1 << shift
         out[byte_number] = out[byte_number] ^ mask
-    return bytes(out)
-
-
-def gilbert_elliott_channel(
-    data: bytes,
-    p_gb: float,
-    p_bg: float,
-    p_err_good: float,
-    p_err_bad: float,
-    rng: random.Random,
-) -> bytes:
-    """Model Gilberta-Elliotta: dwa stany (dobry/zły) o różnych prawdopodobieństwach błędu."""
-    _validate_prob(p_gb, "p_gb")
-    _validate_prob(p_bg, "p_bg")
-    _validate_prob(p_err_good, "p_err_good")
-    _validate_prob(p_err_bad, "p_err_bad")
-
-    raw = bytes(data)
-    if not raw:
-        return raw
-
-    # Stan początkowy z rozkładu stacjonarnego (lub stan dobry, gdy oba przejścia są zerowe).
-    denom = p_gb + p_bg
-    in_bad = rng.random() < (p_gb / denom) if denom > 0.0 else False
-
-    out = bytearray(raw)
-    for i, byte in enumerate(out):
-        mask = 0
-        for bit in range(7, -1, -1):
-            p_err = p_err_bad if in_bad else p_err_good
-            if p_err > 0.0 and (p_err == 1.0 or rng.random() < p_err):
-                mask |= 1 << bit
-
-            if in_bad:
-                if p_bg > 0.0 and (p_bg == 1.0 or rng.random() < p_bg):
-                    in_bad = False
-            else:
-                if p_gb > 0.0 and (p_gb == 1.0 or rng.random() < p_gb):
-                    in_bad = True
-        if mask:
-            out[i] = byte ^ mask
     return bytes(out)
 
 

@@ -9,7 +9,6 @@ from rs_codec.channel_sim import (
     burst_channel,
     count_bit_errors,
     count_symbol_errors,
-    gilbert_elliott_channel,
     inject_symbol_errors,
 )
 from rs_codec.frame_builder import build_frame, parse_frame
@@ -82,9 +81,6 @@ def test_reproducibility_with_seed():
     assert inject_symbol_errors(data, [1, 10, 200], random.Random(99)) == inject_symbol_errors(
         data, [1, 10, 200], random.Random(99)
     )
-    assert gilbert_elliott_channel(
-        data, 0.01, 0.1, 0.001, 0.5, random.Random(99)
-    ) == gilbert_elliott_channel(data, 0.01, 0.1, 0.001, 0.5, random.Random(99))
 
 
 def test_counters_basic():
@@ -92,18 +88,6 @@ def test_counters_basic():
     b = bytes([0b0000_0001, 0b1111_0000, 0b0101_0101])
     assert count_bit_errors(a, b) == 9
     assert count_symbol_errors(a, b) == 2
-
-
-def test_gilbert_elliott_extremes_and_statistics():
-    data = bytes(10_000)
-    assert gilbert_elliott_channel(data, 0.0, 0.0, 0.0, 1.0, random.Random(1)) == data
-    all_flipped = gilbert_elliott_channel(data, 1.0, 0.0, 0.0, 1.0, random.Random(1))
-    assert count_bit_errors(data, all_flipped) == len(data) * 8
-
-    # Stacjonarny BER = P(Good)*p_err_good + P(Bad)*p_err_bad = 0.8*0.0 + 0.2*0.5 = 0.1
-    received = gilbert_elliott_channel(data, 0.02, 0.08, 0.0, 0.5, random.Random(123))
-    ber = count_bit_errors(data, received) / (len(data) * 8)
-    assert abs(ber - 0.1) < 0.02
 
 
 def test_validation_errors():
@@ -131,11 +115,6 @@ def test_validation_errors():
         count_bit_errors(b"\x00", b"\x00\x01")
     with pytest.raises(ValueError):
         count_symbol_errors(b"\x00", b"\x00\x01")
-
-    with pytest.raises(ValueError):
-        gilbert_elliott_channel(data, -0.1, 0.1, 0.0, 0.5, rng)
-    with pytest.raises(ValueError):
-        gilbert_elliott_channel(data, 0.1, 1.5, 0.0, 0.5, rng)
 
 
 def test_burst_integration_with_rs_decoder():
