@@ -65,7 +65,11 @@ def burst_channel(data: bytes, burst_len_bits: int, rng: random.Random) -> bytes
     start = rng.randint(0, total_bits - burst_len_bits)
     out = bytearray(raw)
     for bit_idx in range(start, start + burst_len_bits):
-        out[bit_idx // 8] ^= 1 << (7 - (bit_idx % 8))
+        byte_number = bit_idx // 8
+        position_in_byte = bit_idx % 8
+        shift = 7 - position_in_byte
+        mask = 1 << shift
+        out[byte_number] = out[byte_number] ^ mask
     return bytes(out)
 
 
