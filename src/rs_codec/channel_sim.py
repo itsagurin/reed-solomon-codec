@@ -36,13 +36,16 @@ def bsc_channel(data: bytes, p_b: float, rng: random.Random) -> bytes:
         return bytes(b ^ 0xFF for b in raw)
 
     out = bytearray(raw)
-    for i, byte in enumerate(out):
+    for i in range(len(out)):
+        byte = out[i]
         mask = 0
-        for bit in range(7, -1, -1):
-            if rng.random() < p_b:
-                mask |= 1 << bit
-        if mask:
-            out[i] = byte ^ mask
+        for bit in [7, 6, 5, 4, 3, 2, 1, 0]:
+            random_number = rng.random()
+            if random_number < p_b:
+                mask = mask | (1 << bit)
+        if mask != 0:
+            new_value = byte ^ mask
+            out[i] = new_value
     return bytes(out)
 
 
@@ -124,7 +127,10 @@ def inject_symbol_errors(data: bytes, positions: list[int], rng: random.Random) 
 
     out = bytearray(raw)
     for pos in positions:
-        out[pos] ^= rng.randrange(1, 256)
+        old_value = out[pos]
+        random_number = rng.randrange(1, 256)
+        new_value = old_value ^ random_number
+        out[pos] = new_value
     return bytes(out)
 
 
